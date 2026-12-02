@@ -122,57 +122,7 @@ namespace IngameScript
 
 		private static MyFixedPoint FP(string v) => MyFixedPoint.DeserializeString(v);
 
-		private readonly Dictionary<string, Dictionary<Ingots, MyFixedPoint>> componentsToIngots =
-			new Dictionary<string, Dictionary<Ingots, MyFixedPoint>>()
-			{
-				["BulletproofGlass"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Silicon] = 15 },
-				["ComputerComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = FP("0.5"), [Ingots.Silicon] = FP("0.2") },
-				["ConstructionComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 8 },
-				["DetectorComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 5, [Ingots.Nickel] = 15 },
-				["Display"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 1, [Ingots.Silicon] = 5 },
-				["EngineerPlushie"] = new Dictionary<Ingots, MyFixedPoint>() { },
-				["EngineerPlushieSE2"] = new Dictionary<Ingots, MyFixedPoint>() { },
-				["ExplosivesComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Silicon] = FP("0.5"), [Ingots.Magnesium] = 2 },
-				["GirderComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 6 },
-				["GravityGeneratorComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 600, [Ingots.Silver] = 5, [Ingots.Gold] = 10, [Ingots.Cobalt] = 220 },
-				["InteriorPlate"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 3 },
-				["LargeTube"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 30 },
-				["MedicalComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 60, [Ingots.Nickel] = 70, [Ingots.Silver] = 20 },
-				["MetalGrid"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 12, [Ingots.Nickel] = 5, [Ingots.Cobalt] = 3 },
-				["MotorComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 20, [Ingots.Nickel] = 5 },
-				["PowerCell"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 10, [Ingots.Nickel] = 2, [Ingots.Silicon] = 1 },
-				["RadioCommunicationComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 8, [Ingots.Silicon] = 1 },
-				["ReactorComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 15, [Ingots.Stone] = 20, [Ingots.Silver] = 5 },
-				["SabiroidPlushie"] = new Dictionary<Ingots, MyFixedPoint>() { },
-				["SmallTube"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 5 },
-				["SolarCell"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Nickel] = 3, [Ingots.Silicon] = 6 },
-				["SteelPlate"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 21 },
-				["Superconductor"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 10, [Ingots.Gold] = 2 },
-				["ThrustComponent"] = new Dictionary<Ingots, MyFixedPoint>() { [Ingots.Iron] = 30, [Ingots.Cobalt] = 10, [Ingots.Gold] = 1, [Ingots.Platinum] = FP("0.4") },
-				["ZoneChip"] = null,
-				["PrototechFrame"] = null,
-				["PrototechPanel"] = null,
-				["PrototechCapacitor"] = null,
-				["PrototechPropulsionUnit"] = null,
-				["PrototechMachinery"] = null,
-				["PrototechCircuitry"] = null,
-				["PrototechCoolingUnit"] = null,
-			};
-
-		private readonly Dictionary<Ores, Ingots> oreToIngot = new Dictionary<Ores, Ingots>()
-		{
-			[Ores.Cobalt] = Ingots.Cobalt,
-			[Ores.Gold] = Ingots.Gold,
-			[Ores.Iron] = Ingots.Iron,
-			[Ores.Magnesium] = Ingots.Magnesium,
-			[Ores.Nickel] = Ingots.Nickel,
-			[Ores.Platinum] = Ingots.Platinum,
-			[Ores.Scrap] = Ingots.Iron,
-			[Ores.Silicon] = Ingots.Silicon,
-			[Ores.Silver] = Ingots.Silver,
-			[Ores.Stone] = Ingots.Stone,
-			[Ores.Uranium] = Ingots.Uranium,
-		};
+		private readonly Dictionary<string, Dictionary<Ingots, MyFixedPoint>> componentsToIngots = new Dictionary<string, Dictionary<Ingots, MyFixedPoint>>();
 
 		private readonly Ores[] basicRefineryOres = new[] { Ores.Iron, Ores.Nickel, Ores.Cobalt, Ores.Silicon, Ores.Magnesium, Ores.Stone, Ores.Scrap };
 
@@ -231,6 +181,14 @@ namespace IngameScript
 				basicRefineryOres.Max(o => oreTranslation[o].Length + 1)
 			);
 			if (oreTranslation[Ores.Scrap].Length == maxOreLength) maxOreLength++;
+
+			foreach (var e in "BulletproofGlass=615;Computer=20.5,60.2;Construction=28;Detector=25,415;Display=21,65;Explosives=60.5,32;Girder=26;GravityGenerator=2600,75,110,0220;InteriorPlate=23;LargeTube=230;Medical=260,470,720;MetalGrid=212,45,03;Motor=220,45;PowerCell=210,42,61;RadioCommunication=28,61;Reactor=215,820,75;SmallTube=25;SolarCell=43,66;SteelPlate=221;Superconductor=210,12;Thrust=230,010,11,50.4".Split(';'))
+			{
+				var kv = e.Split('=');
+				var d = new Dictionary<Ingots, MyFixedPoint>();
+				foreach (var p in kv[1].Split(',')) d[(Ingots)(p[0] - '0')] = FP(p.Substring(1));
+				componentsToIngots[kv[0]] = d;
+			}
 
 			// parse blockDefinitionData
 			var splitted = blockDefinitionData.Split('$');
@@ -396,8 +354,8 @@ namespace IngameScript
 			var need = new Dictionary<Ingots, MyFixedPoint>();
 			foreach (var pair in components)
 			{
-				var ing = componentsToIngots[StripDef(pair.Key)];
-				if (ing != null)
+				Dictionary<Ingots, MyFixedPoint> ing;
+				if (componentsToIngots.TryGetValue(StripDef(pair.Key).Replace("Component", ""), out ing))
 					foreach (var k in ing)
 						AddCountToDict(need, k.Key, k.Value * (pair.Value / (float)ASSEMBLER_EFFICIENCY));
 			}
